@@ -1,0 +1,117 @@
+{
+ "name": "Morning call",
+ "nodes": [
+  {
+   "name": "Start",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {}
+  },
+  {
+   "name": "Who",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    200,
+    0
+   ],
+   "parameters": {
+    "jsCode": "return [{json:{name:'Ann',n:3,mail:'ann@customer.example'}},{json:{name:'Bob',n:1,mail:'bob@customer.example'}}];"
+   }
+  },
+  {
+   "name": "Say good morning",
+   "type": "@n8n/n8n-nodes-langchain.openAi",
+   "typeVersion": 1.8,
+   "position": [
+    400,
+    0
+   ],
+   "parameters": {
+    "resource": "audio",
+    "operation": "generate",
+    "model": "tts-1",
+    "input": "=Good morning {{ $json.name }}. You have {{ $json.n }} appointments today.",
+    "voice": "nova",
+    "options": {
+     "response_format": "mp3"
+    }
+   },
+   "credentials": {
+    "openAiApi": {
+     "id": "x",
+     "name": "my OpenAI"
+    }
+   }
+  },
+  {
+   "name": "Mail it",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    600,
+    0
+   ],
+   "parameters": {
+    "fromEmail": "me@example.com",
+    "toEmail": "={{ $('Who').item.json.mail }}",
+    "subject": "=Your morning, {{ $('Say good morning').item.binary.data.fileName }}",
+    "emailFormat": "text",
+    "text": "Listen",
+    "options": {
+     "attachments": "data",
+     "appendAttribution": false
+    }
+   },
+   "credentials": {
+    "smtp": {
+     "id": "y",
+     "name": "my mail"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Who",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Who": {
+   "main": [
+    [
+     {
+      "node": "Say good morning",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Say good morning": {
+   "main": [
+    [
+     {
+      "node": "Mail it",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}
