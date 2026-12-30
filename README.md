@@ -12,7 +12,7 @@ This repository has three ordinary n8n steps that take its place. Same OpenAI cr
 
 - **In the browser, nothing installed:** [choose your workflow file here](https://jmshinhwa.org/tools/n8n-workflow-repair/#speech) and get it back with the step exchanged. The file is read in your browser and sent nowhere.
 - **Only the steps:** copy [`three-steps.json`](three-steps.json), paste it on your n8n canvas, choose your OpenAI credential in the middle step.
-- **On the command line:** `node mend.js workflow.json > workflow.new.json` (Node 18 or later, no packages). It exchanges every such step in the file and leaves the rest as it is, retries and error output included.
+- **On the command line:** `node mend.js workflow.json > workflow.new.json` (Node 18 or later, no packages). It exchanges every such step in the file and leaves the rest as it is, retries and error output included. Speech you ask for in another way (an HTTP Request step, code, an agent's tool) is named, not exchanged: it ends the same day.
 
 ## What the three steps do
 
