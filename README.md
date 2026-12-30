@@ -4,7 +4,7 @@ n8n's OpenAI step **Generate Audio** offers two models, `tts-1` and `tts-1-hd`. 
 
 > The resource you are requesting could not be found
 
-(n8n's wording for a 404; under it: ``The model `tts-1` has been deprecated``. Seen in n8n 3.7.6, 2.42.2 and 1.123.112 on December 30, 2026, with a stand-in that answers the way OpenAI does for models it has retired.)
+(n8n's wording for a 404. We asked `/v1/audio/speech` on December 30, 2026 for `gpt-audio-mini-2025-10-06`, off since July: OpenAI answers 404, `model_not_found`, "The model `gpt-audio-mini-2025-10-06` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations". With that answer, n8n 3.7.6, 2.42.2 and 1.123.112 all show the sentence above.)
 
 This repository has three ordinary n8n steps that take its place. Same OpenAI credential, same voice names, same binary field, and **the last step keeps the old name**, so everything behind it goes on as before.
 
