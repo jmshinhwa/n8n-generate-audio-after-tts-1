@@ -17,14 +17,11 @@
       'const field = ' + JSON.stringify(field) + ', format = ' + JSON.stringify(format) + ', mime = ' + JSON.stringify(MIME[format] || 'audio/' + format) + ', least = 0.8;',
       "const parts = (s) => { s = String(s || '').toLowerCase().normalize('NFKC'); return /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/.test(s) ? [...s.replace(/[^\\p{L}]/gu, '')] : s.replace(/['’]/g, '').split(/[^\\p{L}\\p{N}]+/u).filter((x) => x && !/\\d/.test(x)); };",
       'const inOrder = (a, b) => { let row = new Array(b.length + 1).fill(0); for (const x of a) { const next = [0]; for (let j = 0; j < b.length; j++) next.push(x === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j])); row = next; } return row[b.length]; };',
-      'const texts = $(' + JSON.stringify(textName) + ').all();',
-      'return $input.all().map((item, i) => {',
-      "  const audio = item.json.choices?.[0]?.message?.audio, text = texts[i]?.json.text ?? '', said = audio?.transcript ?? '';",
-      "  if (!audio?.data) throw new Error('OpenAI sent no audio for item ' + (i + 1) + ': ' + JSON.stringify(item.json.error ?? item.json.choices?.[0]?.message?.refusal ?? item.json).slice(0, 300));",
-      '  const want = parts(text), got = parts(said), same = want.length ? inOrder(want.slice(0, 1200), got.slice(0, 1600)) / Math.min(want.length, 1200) : 1;',
-      "  if (same < least || got.length > want.length * 1.5 + 4) throw new Error('OpenAI did not read item ' + (i + 1) + ' as written. It said: \"' + said.slice(0, 200) + '\"');",
-      "  return { json: { said, words_in_place: Math.round(same * 100) / 100, mimeType: mime, fileType: 'audio', fileExtension: format, fileName: 'audio.' + format }, binary: { [field]: { data: audio.data, mimeType: mime, fileName: 'audio.' + format, fileExtension: format } }, pairedItem: { item: i } };",
-      '});'
+      "const audio = $json.choices?.[0]?.message?.audio, text = $(" + JSON.stringify(textName) + ").item.json.text ?? '', said = audio?.transcript ?? '';",
+      "if (!audio?.data) throw new Error('OpenAI sent no audio: ' + JSON.stringify($json.error ?? $json.choices?.[0]?.message?.refusal ?? $json).slice(0, 300));",
+      'const want = parts(text), got = parts(said), same = want.length ? inOrder(want.slice(0, 1200), got.slice(0, 1600)) / Math.min(want.length, 1200) : 1;',
+      "if (same < least || got.length > want.length * 1.5 + 4) throw new Error('OpenAI did not read the text as written. It said: \"' + said.slice(0, 200) + '\"');",
+      "return { json: { said, words_in_place: Math.round(same * 100) / 100, mimeType: mime, fileType: 'audio', fileExtension: format, fileName: 'audio.' + format }, binary: { [field]: { data: audio.data, mimeType: mime, fileName: 'audio.' + format, fileExtension: format } } };"
     ].concat(speed && speed !== 1 ? ['// The old step had a speed of ' + speed + '. This way of asking has no such number: say it in words in the step before ("a little faster").'] : []).join('\n');
   }
   function three(n, w) {   // the three steps for one old one
@@ -33,8 +30,8 @@
     var T = { parameters: { mode: 'manual', duplicateItem: false, assignments: { assignments: [{ id: id(), name: 'text', value: p.input == null ? '' : p.input, type: 'string' }, { id: id(), name: 'voice', value: p.voice || 'alloy', type: 'string' }] }, includeOtherFields: false, options: {} }, id: id(), name: a, type: 'n8n-nodes-base.set', typeVersion: 3.4, position: [x, y] };
     var q = { model: MODEL, modalities: ['text', 'audio'], store: false, audio: { voice: '@V', format: f }, messages: [{ role: 'developer', content: SCRIPT + (speed && speed !== 1 ? ' Speak ' + (speed > 1 ? 'faster' : 'more slowly') + ' than usual, about ' + speed + ' times the normal pace.' : '') }, { role: 'user', content: '@T' }] };
     var R = { parameters: { method: 'POST', url: 'https://api.openai.com/v1/chat/completions', authentication: 'predefinedCredentialType', nodeCredentialType: 'openAiApi', sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify(' + JSON.stringify(q).replace('"@V"', '$json.voice').replace('"@T"', '$json.text') + ') }}', options: { timeout: 300000 } }, id: id(), name: b, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [x + 200, y] }; if (cr) R.credentials = cr;
-    var C = { parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: code(a, field, f, speed) }, id: id(), name: n.name, type: 'n8n-nodes-base.code', typeVersion: 2, position: [x + 400, y] };
-    ['onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'notes', 'notesInFlow', 'disabled'].forEach(function (k) { if (n[k] !== undefined) { C[k] = n[k]; if (k === 'disabled') T[k] = R[k] = n[k]; if (k === 'executeOnce') T[k] = n[k]; } }); ['retryOnFail', 'maxTries', 'waitBetweenTries'].forEach(function (k) { if (n[k] !== undefined) R[k] = n[k]; });
+    var C = { parameters: { mode: 'runOnceForEachItem', language: 'javaScript', jsCode: code(a, field, f, speed) }, id: id(), name: n.name, type: 'n8n-nodes-base.code', typeVersion: 2, position: [x + 400, y] };
+    ['onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'notes', 'notesInFlow', 'disabled'].forEach(function (k) { if (n[k] !== undefined) { C[k] = n[k]; if (k === 'disabled') T[k] = R[k] = n[k]; if (k === 'executeOnce') T[k] = n[k]; } }); ['retryOnFail', 'maxTries', 'waitBetweenTries'].forEach(function (k) { if (n[k] !== undefined) R[k] = n[k]; }); if (n.continueOnFail || /^continue/.test(n.onError || '')) R.onError = 'continueRegularOutput';      // the last step hears of it and goes the way the old one went
     return { nodes: [T, R, C], names: [a, b, n.name], voice: p.voice || 'alloy', format: f, speed: speed };
   }
   function mend(w) {   // a copy of the workflow with every such step exchanged; what isn't touched stays as it was, sign for sign

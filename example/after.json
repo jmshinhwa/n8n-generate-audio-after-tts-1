@@ -30,13 +30,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "09a0e2a1-15eb-476f-a228-2a5ae840621c",
+              "id": "3f260eb8-0a06-47ca-ae59-7c9b54d65d53",
               "name": "text",
               "value": "=Good morning {{ $json.name }}. You have {{ $json.n }} appointments today.",
               "type": "string"
             },
             {
-              "id": "9fc77b52-a0bd-4beb-aacc-221483d0a949",
+              "id": "0fc4b74a-74a9-496f-a789-ed3e06884c72",
               "name": "voice",
               "value": "nova",
               "type": "string"
@@ -46,7 +46,7 @@
         "includeOtherFields": false,
         "options": {}
       },
-      "id": "f85d972c-828a-49e3-a116-d95b7c5b9b7c",
+      "id": "66313af1-1a7e-4185-aebe-c53a8375cb12",
       "name": "Say good morning: the text",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -68,7 +68,7 @@
           "timeout": 300000
         }
       },
-      "id": "ce8a0616-5e13-439e-a455-9eceb1162351",
+      "id": "f8694f2b-edfc-473a-a38a-426c3974d8f3",
       "name": "Say good morning: read aloud",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -85,11 +85,11 @@
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
+        "mode": "runOnceForEachItem",
         "language": "javaScript",
-        "jsCode": "// Turns OpenAI's answer back into the audio file the old step gave, under the same field.\n// OpenAI says of its newer voices: \"The model can change the wording even when you ask it to read the text exactly.\"\n// So what was said is compared with your text, and the run stops if it is something else.\nconst field = \"data\", format = \"mp3\", mime = \"audio/mpeg\", least = 0.8;\nconst parts = (s) => { s = String(s || '').toLowerCase().normalize('NFKC'); return /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/.test(s) ? [...s.replace(/[^\\p{L}]/gu, '')] : s.replace(/['’]/g, '').split(/[^\\p{L}\\p{N}]+/u).filter((x) => x && !/\\d/.test(x)); };\nconst inOrder = (a, b) => { let row = new Array(b.length + 1).fill(0); for (const x of a) { const next = [0]; for (let j = 0; j < b.length; j++) next.push(x === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j])); row = next; } return row[b.length]; };\nconst texts = $(\"Say good morning: the text\").all();\nreturn $input.all().map((item, i) => {\n  const audio = item.json.choices?.[0]?.message?.audio, text = texts[i]?.json.text ?? '', said = audio?.transcript ?? '';\n  if (!audio?.data) throw new Error('OpenAI sent no audio for item ' + (i + 1) + ': ' + JSON.stringify(item.json.error ?? item.json.choices?.[0]?.message?.refusal ?? item.json).slice(0, 300));\n  const want = parts(text), got = parts(said), same = want.length ? inOrder(want.slice(0, 1200), got.slice(0, 1600)) / Math.min(want.length, 1200) : 1;\n  if (same < least || got.length > want.length * 1.5 + 4) throw new Error('OpenAI did not read item ' + (i + 1) + ' as written. It said: \"' + said.slice(0, 200) + '\"');\n  return { json: { said, words_in_place: Math.round(same * 100) / 100, mimeType: mime, fileType: 'audio', fileExtension: format, fileName: 'audio.' + format }, binary: { [field]: { data: audio.data, mimeType: mime, fileName: 'audio.' + format, fileExtension: format } }, pairedItem: { item: i } };\n});"
+        "jsCode": "// Turns OpenAI's answer back into the audio file the old step gave, under the same field.\n// OpenAI says of its newer voices: \"The model can change the wording even when you ask it to read the text exactly.\"\n// So what was said is compared with your text, and the run stops if it is something else.\nconst field = \"data\", format = \"mp3\", mime = \"audio/mpeg\", least = 0.8;\nconst parts = (s) => { s = String(s || '').toLowerCase().normalize('NFKC'); return /[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]/.test(s) ? [...s.replace(/[^\\p{L}]/gu, '')] : s.replace(/['’]/g, '').split(/[^\\p{L}\\p{N}]+/u).filter((x) => x && !/\\d/.test(x)); };\nconst inOrder = (a, b) => { let row = new Array(b.length + 1).fill(0); for (const x of a) { const next = [0]; for (let j = 0; j < b.length; j++) next.push(x === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j])); row = next; } return row[b.length]; };\nconst audio = $json.choices?.[0]?.message?.audio, text = $(\"Say good morning: the text\").item.json.text ?? '', said = audio?.transcript ?? '';\nif (!audio?.data) throw new Error('OpenAI sent no audio: ' + JSON.stringify($json.error ?? $json.choices?.[0]?.message?.refusal ?? $json).slice(0, 300));\nconst want = parts(text), got = parts(said), same = want.length ? inOrder(want.slice(0, 1200), got.slice(0, 1600)) / Math.min(want.length, 1200) : 1;\nif (same < least || got.length > want.length * 1.5 + 4) throw new Error('OpenAI did not read the text as written. It said: \"' + said.slice(0, 200) + '\"');\nreturn { json: { said, words_in_place: Math.round(same * 100) / 100, mimeType: mime, fileType: 'audio', fileExtension: format, fileName: 'audio.' + format }, binary: { [field]: { data: audio.data, mimeType: mime, fileName: 'audio.' + format, fileExtension: format } } };"
       },
-      "id": "4fe22ac0-4c53-479c-a6e4-008736a12241",
+      "id": "9fac7340-b837-4623-ac27-c11a51e179c4",
       "name": "Say good morning",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

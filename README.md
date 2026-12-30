@@ -12,7 +12,7 @@ This repository has three ordinary n8n steps that take its place. Same OpenAI cr
 
 - **In the browser, nothing installed:** [choose your workflow file here](https://jmshinhwa.org/tools/n8n-workflow-repair/#speech) and get it back with the step exchanged. The file is read in your browser and sent nowhere.
 - **Only the steps:** copy [`three-steps.json`](three-steps.json), paste it on your n8n canvas, choose your OpenAI credential in the middle step.
-- **On the command line:** `node mend.js workflow.json > workflow.new.json` (Node 18 or later, no packages). It exchanges every such step in the file and leaves the rest as it is.
+- **On the command line:** `node mend.js workflow.json > workflow.new.json` (Node 18 or later, no packages). It exchanges every such step in the file and leaves the rest as it is, retries and error output included.
 
 ## What the three steps do
 
@@ -38,7 +38,7 @@ Read on December 30, 2026: [deprecations](https://developers.openai.com/api/docs
 - **It can change your words.** `gpt-audio-1.5` is a chat model. OpenAI writes about its newer voices: "The model can change the wording even when you ask it to read the text exactly." Step 3 stops the run when fewer than 80 % of your words come back in order, or far too many do. Numbers are left out of the comparison ("3" is spoken as "three"). The limit stands in the first lines of the code as `least`.
 - **It costs more.** Our sum from OpenAI's prices of December 30, 2026: $64 per million audio tokens at 20 tokens a second is about 8 cents a minute of speech. `tts-1` was $15 per million characters, about 1.5 cents for the same minute.
 - **There is no `speed`.** If your step had one, it is asked for in words.
-- **What was run:** the example in [`example/`](example), before and after, in n8n 3.7.6, 2.42.2 and 1.123.112, also inside a loop. Both files that came out were the same to the last byte as the ones the stand-in sent.
+- **What was run:** the example in [`example/`](example), before and after, in n8n 3.7.6, 2.42.2 and 1.123.112, also inside a loop, and with one item refused while the other goes on to the next step. The files that came out were the same to the last byte as the ones the stand-in sent.
 - **What wasn't:** the new voice itself. We haven't listened to it. Run one item by hand and listen before you switch your workflow on. If it does something odd, please open an issue with the text and the voice.
 
 ## Without OpenAI
